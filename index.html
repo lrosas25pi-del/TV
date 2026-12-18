@@ -897,6 +897,7 @@ let actual = null;
 let soloFavoritos = false;
 let ultimoFiltrados = [];
 let intentosReconexion = 0;
+let urlsIntentadasCanal = new Set();
 let timerReconexion = null;
 let sleepTimerId = null;
 let sleepFin = 0;
@@ -1671,6 +1672,8 @@ function reproducir(c, esReintento = false){
   }
 
   similaresBox.classList.remove('visible');
+  if (!esReintento) urlsIntentadasCanal = new Set();
+  urlsIntentadasCanal.add(urlLimpia);
   actual = c;
   if (!esReintento) intentosReconexion = 0;
   clearTimeout(timerReconexion);
@@ -1762,11 +1765,32 @@ function reproducir(c, esReintento = false){
   }
 }
 
+function claveNombreCanal(nombre){
+  return String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\([^)]*\)/g, '').replace(/[^a-z0-9]/g, '');
+}
+function buscarOtraSenal(canal){
+  const clave = claveNombreCanal(canal && canal.name);
+  if (!clave) return null;
+  const opciones = canales.concat(CANALES_RESPALDO.map(c => ({ ...c, url: urlSegura(c.url) })).filter(c => c.url));
+  return opciones.find(o => claveNombreCanal(o.name) === clave && o.url !== canal.url && !urlsIntentadasCanal.has(o.url)) || null;
+}
 function intentarReconectar(){
-  if (!actual || intentosReconexion >= 3){
-    if (actual){ rotos[actual.url] = Date.now(); guardarRotos(); pbEstado.textContent = 'Sin señal.'; mostrarSimilares(); render(true); }
+  if (actual && intentosReconexion >= 3){
+    const alternativa = buscarOtraSenal(actual);
+    if (alternativa){
+      urlsIntentadasCanal.add(alternativa.url);
+      pbEstado.textContent = 'Probando otra señal de ' + (actual.name || 'este canal') + '…';
+      reproducir(alternativa, true);
+      return;
+    }
+    rotos[actual.url] = Date.now();
+    guardarRotos();
+    pbEstado.textContent = 'No se pudo abrir en este teléfono o red. Prueba otra señal.';
+    mostrarSimilares();
+    render(true);
     return;
   }
+  if (!actual) return;
   intentosReconexion++;
   clearTimeout(timerReconexion);
   pbEstado.textContent = 'Reconectando (' + intentosReconexion + '/3)...';
@@ -2146,5 +2170,8 @@ cargarCanales();
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
 </html>
+
+
+
 
 
