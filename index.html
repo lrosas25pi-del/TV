@@ -838,6 +838,7 @@ const CANALES_RESPALDO = [
   { name: 'TV Perú Noticias',   country: 'Perú',      group: 'Noticias',  url: 'https://cdnh4.iblups.com/hls/tvperunoticias.m3u8' },
   { name: 'América TV',         country: 'Perú',      group: 'General',   url: 'https://stream.americatv.com.pe/live/americatv.m3u8' },
   { name: 'Willax TV',          country: 'Perú',      group: 'Noticias',  url: 'https://cdnh4.iblups.com/hls/willaxtv.m3u8' },
+  { name: 'Willax TV (HTTPS alternativo)', country: 'Perú', group: 'Noticias', url: 'https://live-evg7.tv360.bitel.com.pe/bitel/willax_abr/playlist.m3u8' },
   { name: 'Exitosa TV',         country: 'Perú',      group: 'Noticias',  url: 'https://cdnh4.iblups.com/hls/exitosanoticias.m3u8' },
   { name: 'Canal N',            country: 'Perú',      group: 'Noticias',  url: 'https://cdnh4.iblups.com/hls/canaln.m3u8' },
   { name: 'France 24 Español',  country: 'Francia',   group: 'Noticias',  url: 'https://static.france24.com/live/F24_ES_LO_HLS/live_web.m3u8' },
@@ -1335,6 +1336,9 @@ async function cargarCanales(){
     console.warn('Todas las descargas fallaron. Usando respaldo embebido.');
   }
 
+  /* En sitios HTTPS, descartar la señal HTTP de Willax: el navegador no puede reproducirla de forma segura. */
+  if (location.protocol === 'https:') canales = canales.filter(c => !(/willax/i.test(c.name || '') && /^http:/i.test(c.url || '')));
+
   /* v11.2 — Migrar favoritos guardados en formato antiguo (URL) a clave estable */
   migrarFavoritosAntiguos();
 
@@ -1771,8 +1775,9 @@ function claveNombreCanal(nombre){
 function buscarOtraSenal(canal){
   const clave = claveNombreCanal(canal && canal.name);
   if (!clave) return null;
-  const opciones = canales.concat(CANALES_RESPALDO.map(c => ({ ...c, url: urlSegura(c.url) })).filter(c => c.url));
-  return opciones.find(o => claveNombreCanal(o.name) === clave && o.url !== canal.url && !urlsIntentadasCanal.has(o.url)) || null;
+  const opciones = CANALES_RESPALDO.map(c => ({ ...c, url: urlSegura(c.url) })).filter(c => c.url).concat(canales);
+  const soloSeguras = location.protocol === 'https:' ? opciones.filter(o => /^https:/i.test(o.url)) : opciones;
+  return soloSeguras.find(o => claveNombreCanal(o.name) === clave && o.url !== canal.url && !urlsIntentadasCanal.has(o.url)) || null;
 }
 function intentarReconectar(){
   if (actual && intentosReconexion >= 3){
@@ -2170,6 +2175,7 @@ cargarCanales();
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
 </html>
+
 
 
 

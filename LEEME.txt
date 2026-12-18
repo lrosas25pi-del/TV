@@ -1,9 +1,7 @@
 LUCHO VISIÓN PERÚ · PAQUETE MÓVIL COMPLETO
 
-Este paquete conserva el HTML completo de la versión entregada: catálogo de países y canales de respaldo, perfiles, favoritos, búsqueda y filtros, recientes y más vistos, temas, verificación de señal, canales similares, calidad HLS, Picture-in-Picture, pantalla completa y temporizador.
+Conserva el HTML completo entregado y todas sus funciones. La publicación actual usa para una de las entradas de Willax una dirección HTTP, que no se puede reproducir de forma fiable desde la app HTTPS de un teléfono. Este paquete omite esa entrada HTTP y prueba una alternativa HLS HTTPS de Willax, además de la señal HTTPS de respaldo original.
 
-Para Android o iPhone, publica todos los archivos juntos en la raíz de un sitio HTTPS. Android: abre la página en Chrome y elige Instalar. iPhone: abre en Safari, toca Compartir y elige Añadir a pantalla de inicio. Mantén los nombres de archivo y los iconos al mismo nivel que index.html.
+Para Android o iPhone, publica todos los archivos juntos en la raíz de un sitio HTTPS. Android: abre la página en Chrome y elige Instalar. iPhone: abre en Safari, toca Compartir y elige Añadir a pantalla de inicio. Mantén los archivos e iconos al mismo nivel que index.html.
 
-Se ajustó el inicio del reproductor HLS para esperar a que se cargue el manifiesto y se evita que eventos de un canal anterior interfieran al cambiar de señal. Si el navegador bloquea la reproducción automática, toca ▶ en el control inferior.
-
-La señal en vivo depende de la disponibilidad y restricciones de cada emisora. La instalación PWA requiere HTTPS; abrir index.html como archivo local no permite instalarla.
+El inicio del reproductor HLS espera el manifiesto y las señales HTTPS alternativas se prueban automáticamente cuando un canal falla. La disponibilidad final depende del servidor de cada emisora.
